@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+
+/* ==== Futuristic Container ==== */
+.crack-wrapper {
+    max-width: 900px;
+    margin: auto;
+}
+
+/* ==== Neon Card ==== */
+.cyber-card {
+    background: rgba(20, 20, 30, 0.85);
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 0 25px rgba(0,255,255,0.2);
+    backdrop-filter: blur(10px);
+}
+
+/* ==== Circular Progress ==== */
+.progress-ring {
+    width: 150px;
+    height: 150px;
+    margin: auto;
+    position: relative;
+}
+
+.progress-ring circle {
+    fill: transparent;
+    stroke-width: 10;
+    stroke-linecap: round;
+}
+
+.progress-ring .bg {
+    stroke: rgba(255,255,255,0.1);
+}
+
+.progress-ring .progress {
+    stroke: #00f7ff;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    transition: stroke-dashoffset 0.4s ease;
+    filter: drop-shadow(0 0 8px #00f7ff);
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 22px;
+    font-weight: bold;
+    color: #00f7ff;
+}
+
+/* ==== Terminal Console ==== */
+.terminal {
+    background: #000;
+    color: #00ff88;
+    font-family: monospace;
+    padding: 15px;
+    height: 180px;
+    overflow-y: auto;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+/* ==== Formal Result Display ==== */
+.result-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,255,255,0.3);
+    border-radius: 8px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    color: #ffffff;
+    letter-spacing: 1px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(0,255,255,0.2);
+}
+
+
+
+/* ==== Responsive ==== */
+@media(max-width:768px){
+    .progress-ring {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+</style>
+
+
+<div class="crack-wrapper">
+
+<h2 class="text-center neon-text mb-4">⚡ Advanced Cyber Hash Cracker</h2>
+
+<div class="cyber-card">
+
+<form method="POST" enctype="multipart/form-data">
+    <div class="mb-3">
+        <input type="text" name="hash"
+               class="form-control futuristic-input"
+               placeholder="Enter hash value" required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label text-light">Upload Wordlist (optional)</label>
+        <input type="file" name="wordlist"
+               class="form-control futuristic-input">
+    </div>
+
+    <button class="btn btn-danger w-100">
+        Initiate Crack Sequence
+    </button>
+</form>
+
+<hr class="my-4">
+
+<div class="row text-center">
+
+    <div class="col-md-4 mb-4">
+        <div class="progress-ring">
+            <svg width="150" height="150">
+                <circle class="bg" cx="75" cy="75" r="70"></circle>
+                <circle class="progress" cx="75" cy="75" r="70"></circle>
+            </svg>
+            <div class="progress-text" id="percent">0%</div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <h5 class="text-info">Detected Algorithm:</h5>
+        <h4 id="algorithm">-</h4>
+
+        <h5 class="mt-3 text-warning">Attempts:</h5>
+        <h4 id="attempts">0</h4>
+    </div>
+
+</div>
+
+<hr>
+
+<h5 class="text-success">Live Crack Log</h5>
+<div class="terminal" id="terminal"></div>
+
+<h4 class="mt-4 text-center">
+    Result: <span id="result">-</span>
+</h4>
+
+</div>
+</div>
+
+
+<script>
+
+const circle = document.querySelector(".progress-ring .progress");
+const radius = 70;
+const circumference = 2 * Math.PI * radius;
+
+circle.style.strokeDasharray = circumference;
+circle.style.strokeDashoffset = circumference;
+
+function setProgress(percent) {
+    const offset = circumference - percent / 100 * circumference;
+    circle.style.strokeDashoffset = offset;
+    document.getElementById("percent").innerText = percent + "%";
+}
+
+function addLog(text) {
+    const terminal = document.getElementById("terminal");
+    terminal.innerHTML += text + "<br>";
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+function updateStatus() {
+    fetch("/crack-status")
+        .then(res => res.json())
+        .then(data => {
+
+            document.getElementById("algorithm").innerText =
+                data.algorithm || "-";
+
+            document.getElementById("attempts").innerText =
+                data.attempts;
+
+            setProgress(data.progress);
+
+            addLog("Attempt #" + data.attempts + " | Progress: " + data.progress + "%");
+
+            if (data.found) {
+                document.getElementById("result").innerHTML =
+                    '<span class="glitch">' + data.found + '</span>';
+            } else if (!data.running && data.attempts > 0) {
+                document.getElementById("result").innerText =
+                    "Cracking the hash has failed";
+            }
+
+            if (data.running) {
+                setTimeout(updateStatus, 500);
+            }
+        });
+}
+
+setTimeout(updateStatus, 500);
+
+</script>
+
+{% endblock %}

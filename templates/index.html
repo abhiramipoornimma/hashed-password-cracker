@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="landing-hero text-center">
+    <div class="hero-logo-shell">
+        <img src="{{ url_for('static', filename='images/chimera-logo.jpeg') }}" alt="Chimera" class="hero-logo">
+    </div>
+
+    <h1 class="landing-title">CHIMERA</h1>
+    <p class="landing-tagline">Generate. Analyze. Secure.</p>
+
+    <div class="landing-actions">
+        <a href="{{ url_for('login') }}" class="btn landing-btn landing-btn-primary">Login</a>
+        <a href="{{ url_for('register') }}" class="btn landing-btn landing-btn-secondary">Register</a>
+        
+    </div>
+</section>
+{% endblock %}

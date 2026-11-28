@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-4 neon-text">Submit Complaint</h3>
+<div class="glass-card p-4">
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Complaint</label>
+            <textarea name="message" class="form-control futuristic-input" rows="5" placeholder="Write your complaint..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-glow">Submit Complaint</button>
+    </form>
+</div>
+{% endblock %}

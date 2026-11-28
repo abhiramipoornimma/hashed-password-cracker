@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 glass-card p-4">
+        <h3 class="text-center neon-text mb-3">Wordlist Creator</h3>
+        <p class="text-light opacity-75 text-center mb-4">
+            Paste your words, choose formatting options, then download a clean <code>.txt</code> wordlist (up to 24,000 lines).
+        </p>
+
+        <form method="POST">
+            <div class="mb-3">
+                <label class="form-label">Words (separate by newline, spaces, commas, or semicolons)</label>
+                <textarea name="words" rows="8" class="form-control futuristic-input"
+                          placeholder="example\napple\nbanana\ncyber\nlearning"></textarea>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Case</label>
+                    <select name="case_mode" class="form-control futuristic-input">
+                        <option value="keep" selected>Keep</option>
+                        <option value="lower">Lowercase</option>
+                        <option value="upper">Uppercase</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Max lines</label>
+                    <input type="number" name="max_lines" class="form-control futuristic-input" value="24000" min="1" max="24000">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Options</label>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="dedupe" id="dedupe" checked>
+                            <label class="form-check-label" for="dedupe">Remove duplicates</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="sort" id="sort">
+                            <label class="form-check-label" for="sort">Sort A → Z</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-glow w-100 mt-4">Create & Download (.txt)</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

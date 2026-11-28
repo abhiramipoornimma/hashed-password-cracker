@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>{{ title if title else "CHIMERA" }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="hybrid-bg text-light{% if request.endpoint == 'user_dashboard' %} user-dashboard-bg{% endif %}">
+{% if request.endpoint != 'index' %}
+<nav class="navbar navbar-expand-lg navbar-dark glass-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <img src="{{ url_for('static', filename='images/chimera-logo.jpeg') }}" alt="Chimera logo" class="brand-logo">
+            <span class="brand-name">CHIMERA</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if request.endpoint not in ['login', 'user_dashboard'] %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+                </li>
+                {% endif %}
+
+                {% if session.get("username") and request.endpoint != 'user_dashboard' %}
+                    {% if session.get("role") == "admin" %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'admin_dashboard' %}active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'user_dashboard' %}active{% endif %}" href="{{ url_for('user_dashboard') }}">Dashboard</a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+
+                {% if request.endpoint not in ['login', 'user_dashboard'] %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if request.endpoint in ['password_generator', 'password_strength', 'bulk_password_generator', 'wordlist_creator', 'hash_generator', 'hash_cracker'] %}active{% endif %}"
+                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Tools
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark">
+                        <li><a class="dropdown-item" href="{{ url_for('password_generator') }}">Password Generator</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('password_strength') }}">Password Strength</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('bulk_password_generator') }}">Random Wordlist Creator</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('wordlist_creator') }}">Wordlist Creator</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('hash_generator') }}">Hash Generator</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('hash_cracker') }}">Hash Cracker</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if session.get("username") %}
+                    <span class="me-2">Welcome, {{ session.get("username") }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-glow-sm">Logout</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+{% endif %}
+
+{% if request.endpoint == 'index' %}
+<div class="landing-wrap">
+{% elif request.endpoint == 'login' %}
+<div class="login-wrap">
+{% else %}
+<div class="container mt-5">
+{% endif %}
+    {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+</script>
+</body>
+</html>

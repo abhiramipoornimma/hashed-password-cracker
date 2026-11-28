@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4 neon-text">Admin Dashboard</h2>
+
+<div class="d-flex gap-2 mb-4">
+    <a href="{{ url_for('view_complaints') }}" class="btn btn-glow-sm">View Complaints</a>
+    <a href="{{ url_for('view_feedback') }}" class="btn btn-glow-sm">View Feedback</a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Total Users</h5>
+            <p>{{ total_users }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Normal Users</h5>
+            <p>{{ normal_users }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Banned Users</h5>
+            <p>{{ banned_users }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Total Logins</h5>
+            <p>{{ total_logins }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Successful Cracks</h5>
+            <p>{{ successful_cracks }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Failed Cracks</h5>
+            <p>{{ failed_cracks }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Avg Attempts</h5>
+            <p>{{ avg_attempts | round(2) }}</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card text-center p-3">
+            <h5>Total Crack Attempts</h5>
+            <p>{{ total_cracks }}</p>
+        </div>
+    </div>
+</div>
+
+<h4 class="neon-text mt-4">Recent Users</h4>
+<div class="glass-card p-3 mb-4">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in recent_users %}
+            <tr>
+                <td>{{ user.id }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+                <td>
+                    <form action="{{ url_for('delete_user', user_id=user.id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-sm btn-danger" onclick="return confirm('Delete user?')">Delete</button>
+                    </form>
+                    <form action="{{ url_for('ban_user', user_id=user.id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-sm btn-warning">Ban</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h4 class="neon-text mt-4">Recent Login Logs</h4>
+<div class="glass-card p-3 mb-4">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Login Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in recent_logs %}
+            <tr>
+                <td>{{ log.username }}</td>
+                <td>{{ log.login_time }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h4 class="neon-text mt-4">Recent Hash Crack Attempts</h4>
+<div class="glass-card p-3 mb-4">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Hash Type</th>
+                <th>Attempts</th>
+                <th>Result</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for crack in recent_cracks %}
+            <tr>
+                <td>{{ crack.username }}</td>
+                <td>{{ crack.hash_type }}</td>
+                <td>{{ crack.attempts }}</td>
+                <td>{{ crack.result }}</td>
+                <td>{{ crack.date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
